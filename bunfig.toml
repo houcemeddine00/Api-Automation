@@ -1,0 +1,3 @@
+[run]
+# Run every script on Bun, including tools that ask for Node (Playwright, ESLint, tsc).
+bun = true

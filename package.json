@@ -1,0 +1,26 @@
+{
+  "name": "api-tests",
+  "version": "1.0.0",
+  "private": true,
+  "packageManager": "bun@1.4.5",
+  "scripts": {
+    "mock": "bun mock-api/server.ts",
+    "test": "playwright test",
+    "test:smoke": "playwright test --grep @smoke",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "report": "playwright show-report",
+    "test:hooks": "bun test --parallel=4 --timeout 60000 ./.claude/hooks/tests"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@types/express": "^5.0.6",
+    "@types/node": "^26.6.12",
+    "dotenv": "^18.0.10",
+    "eslint": "^10.17.0",
+    "express": "^5.3.0",
+    "typescript": "~6.0",
+    "typescript-eslint": "^8.79.0",
+    "zod": "^4.6.7"
+  }
+}

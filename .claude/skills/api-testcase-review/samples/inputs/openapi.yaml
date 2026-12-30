@@ -1,0 +1,91 @@
+openapi: 3.0.3
+info: { title: ShopLite Orders API, version: 1.2.0 }
+servers: [{ url: https://staging.shoplite.example/api }]
+security: [{ bearer: [] }]
+paths:
+  /auth/login:
+    post:
+      security: []
+      requestBody:
+        content: { application/json: { schema: { $ref: '#/components/schemas/Login' } } }
+      responses:
+        '200': { description: Token, content: { application/json: { schema: { $ref: '#/components/schemas/Token' } } } }
+        '400': { description: Validation error }
+        '401': { description: Wrong email or password }
+  /orders:
+    post:
+      description: Customer role only.
+      requestBody:
+        content: { application/json: { schema: { $ref: '#/components/schemas/NewOrder' } } }
+      responses:
+        '201': { description: Created, content: { application/json: { schema: { $ref: '#/components/schemas/Order' } } } }
+        '400': { description: Validation error }
+        '401': { description: Missing, invalid or expired token }
+        '403': { description: Caller is not a customer }
+    get:
+      parameters:
+        - { name: page, in: query, schema: { type: integer, minimum: 1, default: 1 } }
+        - { name: pageSize, in: query, schema: { type: integer, minimum: 1, maximum: 50, default: 20 } }
+        - { name: status, in: query, schema: { $ref: '#/components/schemas/Status' } }
+      responses:
+        '200': { description: Page of orders, content: { application/json: { schema: { $ref: '#/components/schemas/OrderPage' } } } }
+        '400': { description: Invalid parameter }
+        '401': { description: Missing, invalid or expired token }
+  /orders/export:
+    get:
+      description: CSV of all orders.
+      responses:
+        '200': { description: CSV file }
+        '401': { description: Missing, invalid or expired token }
+  /orders/{id}:
+    get:
+      parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }]
+      responses:
+        '200': { description: Order, content: { application/json: { schema: { $ref: '#/components/schemas/Order' } } } }
+        '401': { description: Missing, invalid or expired token }
+        '404': { description: Order does not exist or belongs to another customer }
+  /orders/{id}/status:
+    patch:
+      description: Admin role only.
+      parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }]
+      requestBody:
+        content: { application/json: { schema: { type: object, required: [status], properties: { status: { $ref: '#/components/schemas/Status' } } } } }
+      responses:
+        '200': { description: Updated order, content: { application/json: { schema: { $ref: '#/components/schemas/Order' } } } }
+        '400': { description: Validation error }
+        '401': { description: Missing, invalid or expired token }
+        '403': { description: Caller is not an administrator }
+        '404': { description: Order not found }
+        '409': { description: Transition not allowed }
+  /orders/{id}/cancel:
+    post:
+      parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }]
+      requestBody:
+        content: { application/json: { schema: { type: object, properties: { reason: { type: string, maxLength: 250 } } } } }
+      responses:
+        '200': { description: Cancelled order, content: { application/json: { schema: { $ref: '#/components/schemas/Order' } } } }
+        '400': { description: Validation error }
+        '401': { description: Missing, invalid or expired token }
+        '404': { description: Order does not exist or belongs to another customer }
+        '409': { description: Order can no longer be cancelled }
+components:
+  securitySchemes: { bearer: { type: http, scheme: bearer } }
+  schemas:
+    Login: { type: object, required: [email, password], properties: { email: { type: string, format: email }, password: { type: string } } }
+    Token: { type: object, required: [token], properties: { token: { type: string } } }
+    Status: { type: string, enum: [PENDING, PAID, SHIPPED, DELIVERED, CANCELLED] }
+    Line: { type: object, required: [productId, quantity], properties: { productId: { type: string }, quantity: { type: integer, minimum: 1, maximum: 99 } } }
+    NewOrder: { type: object, required: [lines], properties: { lines: { type: array, minItems: 1, maxItems: 20, items: { $ref: '#/components/schemas/Line' } } } }
+    Order:
+      type: object
+      required: [id, customerId, status, lines, subtotal, discount, total, createdAt]
+      properties:
+        id: { type: string, format: uuid }
+        customerId: { type: string }
+        status: { $ref: '#/components/schemas/Status' }
+        lines: { type: array, items: { $ref: '#/components/schemas/Line' } }
+        subtotal: { type: number }
+        discount: { type: number }
+        total: { type: number }
+        createdAt: { type: string, format: date-time }
+    OrderPage: { type: object, required: [items, page, pageSize, totalItems], properties: { items: { type: array, items: { $ref: '#/components/schemas/Order' } }, page: { type: integer }, pageSize: { type: integer }, totalItems: { type: integer } } }
