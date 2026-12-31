@@ -22,17 +22,6 @@ Hooks that keep Claude to the rules of this project. They are configured in `set
 - `hooks/logs/hooks.jsonl` shows each run and each decision, with secrets masked. It is limited to about 1 MB.
 - To switch the hooks off for yourself, set `"disableAllHooks": true` in `.claude/settings.local.json`.
 
-## Skills
-
-The project skills are in `skills/`.
-
-| Skill | What it does |
-|---|---|
-| `/apis` | Picks the right API testing specialists for a task, such as functional, security or performance testing, and applies them to the project. It checks that the target is safe to test, runs the work and reports the results. |
-| `/create-test-cases` | Writes test cases from a BRD, a user story or a single feature or endpoint, each traced to a quote from the source. Where the source is silent or contradicts itself, it records a question instead of guessing the expected result. |
-| `/enhance-test-cases` | Improves existing API test cases or writes new ones from requirements, API contracts, workflows or QA workbooks. It keeps the workbook's format and traceability, in simple language that a business analyst can read. |
-| `/api-testcase-review` | Reviews existing API test cases against the BRD and the API specification, using the `api-testcase-reviewer` agent. It reports coverage gaps, wrong expected results, duplicates and missing scenarios, without changing the source documents. |
-
 ## Test environments
 
 `context/security-rules.md` lists what is denied and what needs your approval. Host names decide which environment is production. If yours do not contain a word such as `prod` or `qa`, name them in `settings.json`:

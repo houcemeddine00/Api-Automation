@@ -32,6 +32,18 @@ change `mock-api/server.ts`.
 When a test fails, the report has an `api-calls` attachment with the method, URL, query, status and bodies
 of each call. Tokens and passwords are masked.
 
+## Claude Code skills
+
+The project skills are in `.claude/skills/`.
+
+| Skill | What it does |
+|---|---|
+| `/apis` | Picks the right API testing specialists for a task, such as functional, security or performance testing, and applies them to the project. It checks that the target is safe to test, runs the work and reports the results. |
+| `/create-test-cases` | Writes test cases from a BRD, a user story or a single feature or endpoint, each traced to a quote from the source. Where the source is silent or contradicts itself, it records a question instead of guessing the expected result. |
+| `/enhance-test-cases` | Improves existing API test cases or writes new ones from requirements, API contracts, workflows or QA workbooks. It keeps the workbook's format and traceability, in simple language that a business analyst can read. |
+| `/api-testcase-review` | Reviews existing API test cases against the BRD and the API specification, using the `api-testcase-reviewer` agent. It reports coverage gaps, wrong expected results, duplicates and missing scenarios, without changing the source documents. |
+| `/api-flow` | Creates, enhances and reviews API test cases in one run, with a new agent for each stage. It needs a BRD and an API specification before it starts. |
+
 ## Add a domain
 
 For example, `orders`:
