@@ -22,6 +22,7 @@ cp .env.example .env
 | `bun run typecheck` | Checks types. |
 | `bun run lint` | Runs ESLint. |
 | `bun run report` | Opens the last HTML report. |
+| `bun run test:hooks` | Tests the Claude Code hooks. See `.claude/README.md`. |
 
 Use `bun run test`, not `bun test`: the second one starts Bun's own test runner instead of Playwright.
 

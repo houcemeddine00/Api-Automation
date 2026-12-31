@@ -19,6 +19,7 @@ bun run mock                                      # fake API alone, on port 3000
 bun run typecheck
 bun run lint
 bun run report                                    # last HTML report
+bun run test:hooks                                # tests of the Claude Code hooks, after a change in .claude/hooks
 ```
 
 - Use `bun run test`, never `bun test`: the latter starts Bun's own test runner instead of Playwright.
